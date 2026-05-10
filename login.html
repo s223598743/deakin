@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+
+<body>
+
+<header>
+    <img src="logo.png" class="logo">
+</header>
+
+<h1>Student Login</h1>
+
+<section id="register">
+
+    <form onsubmit="return loginUser()">
+        <input type="text" id="username" placeholder="Username">
+        <br><br>
+
+        <input type="password" id="password" placeholder="Password">
+        <br><br>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="error"></p>
+
+</section>
+
+<script>
+function loginUser() {
+    let user = document.getElementById("username").value.trim();
+    let pass = document.getElementById("password").value.trim();
+
+    if (!user || !pass) {
+        document.getElementById("error").innerText = "Please fill all fields!";
+        return false;
+    }
+
+    if (user === "student" && pass === "1234") {
+        window.location.href = "index.html";
+    } else {
+        document.getElementById("error").innerText = "Invalid login!";
+    }
+
+    return false;
+}
+</script>
+
+</body>
+</html>

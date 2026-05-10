@@ -1,74 +1,146 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Deakin Unit Page</title>
+    <title>Unit Dashboard</title>
     <link rel="stylesheet" href="main.css">
 </head>
+
 <body>
 
-    <header>
-        <img src="logo.png" alt="Deakin Logo" class="logo">
+<header>
+    <img src="logo.png" class="logo">
 
-        <nav>
-            <a href="#">Home</a>
-            <a href="#units">Units</a>
-            <a href="#register">Register</a>
-        </nav>
-    </header>
+    <nav>
+        <a href="login.html">Logout</a>
+        <a href="#units">Units</a>
+        <a href="#register">Register</a>
+    </nav>
+</header>
 
-    <h1>SIT223-SIT753 - Professional Practice in IT</h1>
+<h1>My Units Dashboard</h1>
 
-    <section id="units">
-        <h2>Unit Details</h2>
+<section id="units"></section>
 
-        <table>
-            <tr>
-                <th>Unit Code</th>
-                <th>Name</th>
-                <th>Description</th>
-            </tr>
-            <tr>
-                <td>SIT223</td>
-                <td>Professional Practice</td>
-                <td>Learn teamwork and agile methods</td>
-            </tr>
-            <tr>
-                <td>SIT753</td>
-                <td>Advanced Practice</td>
-                <td>Industry-level IT project skills</td>
-            </tr>
-        </table>
-    </section>
+<hr>
 
-    <section id="register">
-        <h2>Register</h2>
+<section id="register">
+    <h2>Register Form</h2>
 
-        <form onsubmit="return validateForm()">
-            <input type="text" id="name" placeholder="Enter name">
-            <br><br>
-            <input type="email" id="email" placeholder="Enter email">
-            <br><br>
-            <button type="submit">Submit</button>
-        </form>
+    <form onsubmit="return validateForm()">
+        <input type="text" id="name" placeholder="Enter name">
+        <br><br>
 
-        <p id="error"></p>
-    </section>
+        <input type="email" id="email" placeholder="Enter email">
+        <br><br>
 
-    <script>
-        function validateForm() {
-            let name = document.getElementById("name").value;
-            let email = document.getElementById("email").value;
+        <button type="submit">Submit</button>
+    </form>
 
-            if (name === "" || email === "") {
-                document.getElementById("error").innerText = "Please fill all fields!";
-                document.getElementById("error").style.color = "red";
-                return false;
-            }
+    <p id="error"></p>
 
-            document.getElementById("error").innerText = "";
-            return true;
-        }
-    </script>
+    <h3>Selected Units</h3>
+    <ul id="selectedUnits"></ul>
+</section>
+
+<script>
+
+const units = [
+    {
+        id: "SIT216_B_D_1",
+        name: "User Centred Design",
+        page: "sit216.html"
+    },
+    {
+        id: "SIT223_B_D_1",
+        name: "Professional Practice In IT",
+        page: "sit223.html"
+    },
+    {
+        id: "SIT190_B_D_1",
+        name: "Intro To Functions, Relations And Graphs",
+        page: "sit190.html"
+    }
+];
+
+let selectedUnits = JSON.parse(localStorage.getItem("units")) || [];
+
+function renderUnits() {
+    const container = document.getElementById("units");
+    container.innerHTML = "";
+
+    units.forEach(unit => {
+        const isRegistered = selectedUnits.includes(unit.id);
+
+        const div = document.createElement("div");
+        div.className = "card";
+
+        div.innerHTML = `
+            <h3>${unit.id}</h3>
+            <p>${unit.name}</p>
+
+            <p>Status: ${isRegistered ? "✔ Registered" : "Not Registered"}</p>
+
+            <button onclick="openPage('${unit.page}')">View Unit</button>
+            <button onclick="toggleUnit('${unit.id}')">
+                ${isRegistered ? "Remove" : "Register"}
+            </button>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+function openPage(page) {
+    window.location.href = page;
+}
+
+function toggleUnit(unitId) {
+    if (selectedUnits.includes(unitId)) {
+        selectedUnits = selectedUnits.filter(u => u !== unitId);
+    } else {
+        selectedUnits.push(unitId);
+    }
+
+    localStorage.setItem("units", JSON.stringify(selectedUnits));
+
+    renderUnits();
+    updateSelectedUnits();
+}
+
+function updateSelectedUnits() {
+    const list = document.getElementById("selectedUnits");
+    list.innerHTML = "";
+
+    selectedUnits.forEach(unit => {
+        const li = document.createElement("li");
+        li.textContent = unit + " ";
+
+        const btn = document.createElement("button");
+        btn.textContent = "Remove";
+        btn.onclick = () => toggleUnit(unit);
+
+        li.appendChild(btn);
+        list.appendChild(li);
+    });
+}
+
+function validateForm() {
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+
+    if (!name || !email) {
+        document.getElementById("error").innerText = "Please fill all fields!";
+        return false;
+    }
+
+    alert("Submitted!");
+    return false;
+}
+
+renderUnits();
+updateSelectedUnits();
+
+</script>
 
 </body>
 </html>
