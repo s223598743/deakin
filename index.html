@@ -3,7 +3,34 @@
 <head>
     <title>Deakin Unit Page</title>
     <link rel="stylesheet" href="main.css">
+
+    <style>
+        /* Optional quick styling so it looks better immediately */
+        .unitCard {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        button {
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        nav a {
+            margin: 0 10px;
+        }
+    </style>
 </head>
+
 <body>
 
 <header>
@@ -22,28 +49,7 @@
 <section id="units">
     <h2>Unit Details</h2>
 
-    <table>
-        <tr>
-            <th>Unit Code</th>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Action</th>
-        </tr>
-
-        <tr>
-            <td>SIT223</td>
-            <td>Professional Practice</td>
-            <td>Learn teamwork and agile methods</td>
-            <td><button onclick="registerUnit('SIT223')">Register</button></td>
-        </tr>
-
-        <tr>
-            <td>SIT753</td>
-            <td>Advanced Practice</td>
-            <td>Industry-level IT project skills</td>
-            <td><button onclick="registerUnit('SIT753')">Register</button></td>
-        </tr>
-    </table>
+    <div id="unitContainer"></div>
 </section>
 
 <hr>
@@ -70,23 +76,79 @@
 
 <!-- ================= SCRIPT ================= -->
 <script>
-    let selectedUnits = [];
 
-    // register unit function
-    function registerUnit(unit) {
-        if (!selectedUnits.includes(unit)) {
-            selectedUnits.push(unit);
-            updateSelectedUnits();
+    // =========================
+    // UNIT DATA (ADD NEW SUBJECTS HERE ONLY)
+    // =========================
+    const units = [
+        {
+            id: "SIT216_B_D_1",
+            name: "User Centred Design",
+            description: "Focus on designing systems around user needs"
+        },
+        {
+            id: "SIT223_B_D_1",
+            name: "Professional Practice In Info Tech",
+            description: "Agile teamwork, Git, and IT workflows"
+        },
+        {
+            id: "SIT190_B_D_1",
+            name: "Intro To Functions, Relations And Graphs",
+            description: "Mathematical foundations for computing"
         }
+    ];
+
+    // =========================
+    // LOAD SAVED DATA
+    // =========================
+    let selectedUnits = JSON.parse(localStorage.getItem("units")) || [];
+
+    // =========================
+    // RENDER UNITS
+    // =========================
+    function renderUnits() {
+        const container = document.getElementById("unitContainer");
+        container.innerHTML = "";
+
+        units.forEach(unit => {
+            const isRegistered = selectedUnits.includes(unit.id);
+
+            const div = document.createElement("div");
+            div.className = "unitCard";
+
+            div.innerHTML = `
+                <h3>${unit.id}</h3>
+                <p><strong>${unit.name}</strong></p>
+                <p>${unit.description}</p>
+                <p>Status: ${isRegistered ? "✔ Registered" : "Not Registered"}</p>
+                <button onclick="toggleUnit('${unit.id}')">
+                    ${isRegistered ? "Remove" : "Register"}
+                </button>
+            `;
+
+            container.appendChild(div);
+        });
     }
 
-    // remove unit function
-    function removeUnit(unit) {
-        selectedUnits = selectedUnits.filter(u => u !== unit);
+    // =========================
+    // TOGGLE REGISTER/REMOVE
+    // =========================
+    function toggleUnit(unitId) {
+        if (selectedUnits.includes(unitId)) {
+            selectedUnits = selectedUnits.filter(u => u !== unitId);
+        } else {
+            selectedUnits.push(unitId);
+        }
+
+        localStorage.setItem("units", JSON.stringify(selectedUnits));
+
+        renderUnits();
         updateSelectedUnits();
     }
 
-    // update UI list
+    // =========================
+    // REGISTER PAGE LIST
+    // =========================
     function updateSelectedUnits() {
         const list = document.getElementById("selectedUnits");
         list.innerHTML = "";
@@ -97,19 +159,21 @@
 
             const btn = document.createElement("button");
             btn.textContent = "Remove";
-            btn.onclick = () => removeUnit(unit);
+            btn.onclick = () => toggleUnit(unit);
 
             li.appendChild(btn);
             list.appendChild(li);
         });
     }
 
-    // form validation (your original logic improved slightly)
+    // =========================
+    // FORM VALIDATION
+    // =========================
     function validateForm() {
         let name = document.getElementById("name").value.trim();
         let email = document.getElementById("email").value.trim();
 
-        if (name === "" || email === "") {
+        if (!name || !email) {
             document.getElementById("error").innerText = "Please fill all fields!";
             document.getElementById("error").style.color = "red";
             return false;
@@ -117,8 +181,15 @@
 
         document.getElementById("error").innerText = "";
         alert("Form submitted successfully!");
-        return false; // prevent page reload for demo
+        return false;
     }
+
+    // =========================
+    // INIT PAGE
+    // =========================
+    renderUnits();
+    updateSelectedUnits();
+
 </script>
 
 </body>
