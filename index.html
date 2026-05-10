@@ -6,74 +6,120 @@
 </head>
 <body>
 
-    <header>
-        <img src="logo.png" alt="Deakin Logo" class="logo">
+<header>
+    <img src="logo.png" alt="Deakin Logo" class="logo">
 
-        <nav>
-            <a href="#">Home</a>
-            <a href="#units">Units</a>
-            <a href="#register">Register</a>
-        </nav>
-    </header>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#units">Units</a>
+        <a href="#register">Register</a>
+    </nav>
+</header>
 
-    <h1>SIT223-SIT753 - Professional Practice in IT</h1>
+<h1>SIT223-SIT753 - Professional Practice in IT</h1>
 
-    <section id="units">
-        <h2>Unit Details</h2>
+<!-- ================= UNITS SECTION ================= -->
+<section id="units">
+    <h2>Unit Details</h2>
 
-        <table>
-            <tr>
-                <th>Unit Code</th>
-                <th>Name</th>
-                <th>Description</th>
-            </tr>
-            <tr>
-                <td>SIT223</td>
-                <td>Professional Practice</td>
-                <td>Learn teamwork and agile methods</td>
-            </tr>
-            <tr>
-                <td>SIT753</td>
-                <td>Advanced Practice</td>
-                <td>Industry-level IT project skills</td>
-            </tr>
-        </table>
-    </section>
+    <table>
+        <tr>
+            <th>Unit Code</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
 
-    <section id="register">
-        <h2>Register</h2>
+        <tr>
+            <td>SIT223</td>
+            <td>Professional Practice</td>
+            <td>Learn teamwork and agile methods</td>
+            <td><button onclick="registerUnit('SIT223')">Register</button></td>
+        </tr>
 
-        <form onsubmit="return validateForm()">
-            <input type="text" id="name" placeholder="Enter name">
-            <br><br>
-            <input type="email" id="email" placeholder="Enter email">
-            <br><br>
-            <button type="submit">Submit</button>
-        </form>
-
-        <p id="error"></p>
-    </section>
-
-<section>
-  <h2>New Feature</h2>
-  <p>This is my latest update to the project.</p>
+        <tr>
+            <td>SIT753</td>
+            <td>Advanced Practice</td>
+            <td>Industry-level IT project skills</td>
+            <td><button onclick="registerUnit('SIT753')">Register</button></td>
+        </tr>
+    </table>
 </section>
 
-    <script>
-        function validateForm() {
-            let name = document.getElementById("name").value;
-            let email = document.getElementById("email").value;
+<hr>
 
-            if (name === "" || email === "") {
-                document.getElementById("error").innerText = "Please fill all fields!";
-                document.getElementById("error").style.color = "red";
-                return false;
-            }
+<!-- ================= REGISTER SECTION ================= -->
+<section id="register">
+    <h2>Register Form</h2>
 
-            document.getElementById("error").innerText = "";
-            return true;
+    <form onsubmit="return validateForm()">
+        <input type="text" id="name" placeholder="Enter name">
+        <br><br>
+
+        <input type="email" id="email" placeholder="Enter email">
+        <br><br>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <p id="error"></p>
+
+    <h3>Selected Units</h3>
+    <ul id="selectedUnits"></ul>
+</section>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+    let selectedUnits = [];
+
+    // register unit function
+    function registerUnit(unit) {
+        if (!selectedUnits.includes(unit)) {
+            selectedUnits.push(unit);
+            updateSelectedUnits();
         }
-    </script>
+    }
+
+    // remove unit function
+    function removeUnit(unit) {
+        selectedUnits = selectedUnits.filter(u => u !== unit);
+        updateSelectedUnits();
+    }
+
+    // update UI list
+    function updateSelectedUnits() {
+        const list = document.getElementById("selectedUnits");
+        list.innerHTML = "";
+
+        selectedUnits.forEach(unit => {
+            const li = document.createElement("li");
+            li.textContent = unit + " ";
+
+            const btn = document.createElement("button");
+            btn.textContent = "Remove";
+            btn.onclick = () => removeUnit(unit);
+
+            li.appendChild(btn);
+            list.appendChild(li);
+        });
+    }
+
+    // form validation (your original logic improved slightly)
+    function validateForm() {
+        let name = document.getElementById("name").value.trim();
+        let email = document.getElementById("email").value.trim();
+
+        if (name === "" || email === "") {
+            document.getElementById("error").innerText = "Please fill all fields!";
+            document.getElementById("error").style.color = "red";
+            return false;
+        }
+
+        document.getElementById("error").innerText = "";
+        alert("Form submitted successfully!");
+        return false; // prevent page reload for demo
+    }
+</script>
 
 </body>
 </html>
